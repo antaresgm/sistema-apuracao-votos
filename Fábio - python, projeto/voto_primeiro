@@ -1,0 +1,143 @@
+
+# PROJETO 11 - APURACAO DE VOTACAO
+# Tema: Melhor ponto turistico de Teresina - PI
+# K = 7
+
+def mostrar_opcoes():
+    print("\n===== PONTOS TURISTICOS =====")
+    for numero, nome in opcoes.items():
+        print(f"{numero} - {nome}")
+    print("0 - Voto em branco")
+    print("Outro numero - Voto nulo")
+
+
+def registrar_votos():
+    votos = {
+        1: 0,
+        2: 0,
+        3: 0,
+        4: 0,
+        5: 0
+    }
+
+    brancos = 0
+    nulos = 0
+
+    while True:
+        try:
+            quantidade = int(input("\nQuantas cedulas serao apuradas? "))
+            if quantidade > 0:
+                break
+            print("Digite uma quantidade maior que zero.")
+        except ValueError:
+            print("Digite um numero inteiro valido.")
+
+    for i in range(quantidade):
+        while True:
+            try:
+                voto = int(input(f"Digite o voto da cedula {i+1}: "))
+                break
+            except ValueError:
+                print("Entrada invalida! Digite apenas numeros.")
+
+        if voto in votos:
+            votos[voto] += 1
+        elif voto == 0:
+            brancos += 1
+        else:
+            nulos += 1
+
+    return votos, brancos, nulos
+
+
+def apurar_resultado(votos, brancos, nulos):
+    total_validos = 0
+    total_geral = brancos + nulos
+
+    for numero in votos:
+        total_validos += votos[numero]
+
+    total_geral += total_validos
+
+    print("\n========== RESULTADO ==========")
+    print("Total de cedulas:", total_geral)
+    print("Votos validos:", total_validos)
+    print("Votos brancos:", brancos)
+    print("Votos nulos:", nulos)
+
+    if total_validos == 0:
+        print("\nNao houve votos validos.")
+        return
+
+    maior = -1
+    empatados = []
+
+    for numero in votos:
+        if votos[numero] > maior:
+            maior = votos[numero]
+            empatados = [numero]
+        elif votos[numero] == maior:
+            empatados.append(numero)
+
+    print("\n--- PERCENTUAL DOS VOTOS VALIDOS ---")
+
+    for numero, nome in opcoes.items():
+        percentual = (votos[numero] / total_validos) * 100
+        print(f"{nome}: {percentual:.2f}%")
+
+    print("\n--- GRAFICO DE BARRAS ---")
+
+    for numero, nome in opcoes.items():
+        barras = "*" * votos[numero]
+        print(f"{nome} | {barras} {votos[numero]}")
+
+    if len(empatados) == 1:
+        vencedor = empatados[0]
+        print("\nVENCEDOR:", opcoes[vencedor])
+
+    else:
+        print("\nHOUVE EMPATE!")
+        print("Opcoes empatadas:")
+
+        for numero in empatados:
+            print(numero, "-", opcoes[numero])
+
+        referencia = (7 % len(opcoes)) + 1
+        menor_distancia = 999
+        candidatos = []
+
+        for numero in empatados:
+            distancia = abs(numero - referencia)
+
+            if distancia < menor_distancia:
+                menor_distancia = distancia
+                candidatos = [numero]
+            elif distancia == menor_distancia:
+                candidatos.append(numero)
+
+        if len(candidatos) == 1:
+            print("\nVENCEDOR PELO CRITERIO DE DESEMPATE:")
+            print(opcoes[candidatos[0]])
+        else:
+            print("\nO EMPATE PERMANECE!")
+            print("As opcoes estao a mesma distancia de", referencia)
+
+
+# Cadastro das opcoes
+opcoes = {
+    1: "Ponte Estaiada",
+    2: "Parque Potycabana",
+    3: "Parque da Cidadania",
+    4: "Encontro dos Rios",
+    5: "Parque Zoobotanico"
+}
+
+# Execucao principal
+print("SISTEMA DE APURACAO DE VOTACAO")
+print("Melhor ponto turistico de Teresina - PI")
+
+mostrar_opcoes()
+
+votos, brancos, nulos = registrar_votos()
+
+apurar_resultado(votos, brancos, nulos)
